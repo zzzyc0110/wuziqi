@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>五子棋 | 棋盘 + 设置 + 棋谱</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Gomoku 五子棋</div>
+    <div class="actions">
+      <button id="btnUndo" class="btn">悔棋</button>
+      <button id="btnRestart" class="btn">重开</button>
+      <button id="btnExport" class="btn">导出棋谱</button>
+      <label class="btn ghost file">
+        导入棋谱
+        <input id="fileImport" type="file" accept="application/json" />
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 左侧：设置 -->
+    <aside class="panel left">
+      <h2>个性化设置</h2>
+
+      <div class="group">
+        <label class="field">
+          <span>棋盘大小</span>
+          <select id="boardSize">
+            <option value="15">15 × 15（标准）</option>
+            <option value="13">13 × 13</option>
+            <option value="19">19 × 19</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>格子像素</span>
+          <input id="cellSize" type="range" min="26" max="46" value="34" />
+          <div class="hint"><span id="cellSizeVal">34</span> px</div>
+        </label>
+
+        <label class="field">
+          <span>棋盘底色</span>
+          <input id="boardColor" type="color" value="#e7c27d" />
+        </label>
+
+        <label class="field">
+          <span>网格线颜色</span>
+          <input id="lineColor" type="color" value="#2f2f2f" />
+        </label>
+
+        <label class="field row">
+          <input id="showCoords" type="checkbox" checked />
+          <span>显示坐标</span>
+        </label>
+
+        <label class="field row">
+          <input id="showStar" type="checkbox" checked />
+          <span>显示星位</span>
+        </label>
+
+        <label class="field row">
+          <input id="soundOn" type="checkbox" checked />
+          <span>落子音效</span>
+        </label>
+
+        <label class="field">
+          <span>先手</span>
+          <select id="firstPlayer">
+            <option value="B">黑先</option>
+            <option value="W">白先</option>
+          </select>
+        </label>
+
+        <div class="group">
+        <h3>人机对战</h3>
+
+        <label class="field row">
+            <input id="aiEnabled" type="checkbox" checked />
+            <span>启用 AI</span>
+        </label>
+
+        <label class="field">
+            <span>你执子</span>
+            <select id="humanSide">
+            <option value="B">黑（先手）</option>
+            <option value="W">白（后手）</option>
+            </select>
+        </label>
+
+        <label class="field">
+        <span>AI 难度（搜索深度）</span>
+            <select id="aiDepth">
+            <option value="1">简单（深度 1）</option>
+            <option value="2" selected>标准（深度 2）</option>
+            <option value="3">较强（深度 3）</option>
+            </select>
+            <div class="hint">深度越大越强，但更吃性能（19×19 深度3会更慢）。</div>
+        </label>
+        </div>
+
+
+        <label class="field row">
+          <input id="snapAssist" type="checkbox" checked />
+          <span>吸附辅助（更容易点中交叉点）</span>
+        </label>
+      </div>
+
+      <div class="group">
+        <h3>对局信息</h3>
+        <div class="info">
+          <div>当前回合：<b id="turnText">黑</b></div>
+          <div>状态：<b id="statusText">进行中</b></div>
+          <div>步数：<b id="moveCountText">0</b></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>快捷操作</h3>
+        <div class="hint">
+          鼠标点击落子；<br/>
+          右侧棋谱可点击跳转；<br/>
+          导出/导入可跨设备保存对局。
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中间：棋盘 -->
+    <section class="boardWrap">
+      <div class="boardCard">
+        <canvas id="boardCanvas"></canvas>
+        <div class="boardFooter">
+          <span class="pill" id="lastMoveText">暂无落子</span>
+          <span class="pill ghost" id="winnerText">胜负未定</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧：棋谱 -->
+    <aside class="panel right">
+      <h2>棋谱</h2>
+      <div class="tabs">
+        <button class="tab active" data-tab="moves">步列表</button>
+        <button class="tab" data-tab="raw">原始数据</button>
+      </div>
+
+      <section class="tabPanel" id="tab-moves">
+        <ol id="movesList" class="moves"></ol>
+      </section>
+
+      <section class="tabPanel hidden" id="tab-raw">
+        <textarea id="rawJson" spellcheck="false"></textarea>
+        <div class="rawActions">
+          <button id="btnApplyRaw" class="btn">应用这段 JSON</button>
+        </div>
+        <div class="hint">
+          这里展示/编辑导出的棋谱 JSON。<br/>
+          修改后点“应用”即可恢复棋局。
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>© Gomoku Web</span>
+    <span class="sep">·</span>
+    <span>规则：任意一方连成五子即胜（不含禁手规则）</span>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
